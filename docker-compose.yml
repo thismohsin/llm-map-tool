@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  expense-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: expense-mcp-demo
+    ports:
+      - "8080:8080"
+    environment:
+      - ANTHROPIC_API_KEY=xxx
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  client:
+    build:
+      context: .
+      dockerfile: Dockerfile.client
+    container_name: expense-client
+    depends_on:
+      - expense-mcp
+    environment:
+      - EXPENSE_API_URL=http://expense-mcp:8080
+    stdin_open: true
+    tty: true
